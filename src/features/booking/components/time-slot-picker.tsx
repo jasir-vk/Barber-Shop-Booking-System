@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { format, addDays } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,12 +9,31 @@ import { formatTime } from "@/lib/utils/format";
 import { useBookingStore } from "../stores/booking-store";
 import { useAvailableSlots } from "../hooks/use-available-slots";
 
+/**
+ * Extract the UTC hours:minutes from an ISO timestamp string.
+ * The barber's schedule is stored as local time but Postgres returns it as UTC.
+ * We treat the UTC value AS the local display time (since schedule was entered as local).
+ */
+function getSlotDisplayTime(isoString: string): string {
+  // Parse UTC time directly from the ISO string: "2026-03-30T09:00:00+00:00" → "09:00"
+  const match = isoString.match(/T(\d{2}):(\d{2})/);
+  if (!match) return "00:00";
+  return `${match[1]}:${match[2]}`;
+}
+
 export function TimeSlotPicker() {
   const { selectedBarber, selectedService, selectedDate, selectedSlot, setDate, setSlot } =
     useBookingStore();
 
-  const [dateIndex, setDateIndex] = useState(0);
-  const dates = Array.from({ length: 14 }, (_, i) => addDays(new Date(), i));
+  const dates = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(new Date(), i)), []);
+
+  // Auto-select first date on mount if none selected
+  useEffect(() => {
+    if (!selectedDate) {
+      setDate(dates[0]);
+    }
+  }, [selectedDate, dates, setDate]);
+
   const currentDate = selectedDate || dates[0];
 
   const { slots, loading } = useAvailableSlots(
@@ -73,9 +92,7 @@ export function TimeSlotPicker() {
         ) : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {slots.map((slot) => {
-              const time = new Date(slot.slot_start)
-                .toTimeString()
-                .slice(0, 5);
+              const time = getSlotDisplayTime(slot.slot_start);
               const isSelected =
                 selectedSlot?.slot_start === slot.slot_start;
 

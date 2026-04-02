@@ -1,6 +1,5 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { barberRegisterSchema } from "../validators/auth-schema";
 import type { Result } from "@/types/common";
@@ -20,25 +19,27 @@ export async function registerBarberAction(formData: {
     return { success: false, error: parsed.error.issues[0].message };
   }
 
-  const supabase = await createClient();
+  const admin = createAdminClient();
 
-  // 1. Create auth user
-  const { data: authData, error: authError } = await supabase.auth.signUp({
+  // 1. Create auth user with email auto-confirmed
+  const { data: authData, error: authError } = await admin.auth.admin.createUser({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      data: {
-        full_name: parsed.data.full_name,
-      },
+    email_confirm: true,
+    user_metadata: {
+      full_name: parsed.data.full_name,
     },
   });
 
   if (authError || !authData.user) {
+    if (authError?.message.includes("already been registered")) {
+      return { success: false, error: "An account with this email already exists" };
+    }
     return { success: false, error: authError?.message || "Failed to create account" };
   }
 
-  // 2. Update profile role to barber (using admin client to bypass RLS)
-  const admin = createAdminClient();
+  // 2. Wait for profile trigger, then update role to barber
+  await new Promise((r) => setTimeout(r, 1000));
 
   const { error: profileError } = await admin
     .from("profiles")

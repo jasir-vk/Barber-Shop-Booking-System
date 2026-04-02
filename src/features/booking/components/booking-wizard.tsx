@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import { StepIndicator } from "./step-indicator";
 import { ServicePicker } from "./service-picker";
 import { BarberPicker } from "./barber-picker";
@@ -16,9 +16,10 @@ interface BookingWizardProps {
   shopId: string;
   services: Service[];
   barbers: Profile[];
+  onCancel: () => void;
 }
 
-export function BookingWizard({ shopId, services, barbers }: BookingWizardProps) {
+export function BookingWizard({ shopId, services, barbers, onCancel }: BookingWizardProps) {
   const { step, setShopId, prevStep, reset } = useBookingStore();
 
   useEffect(() => {
@@ -37,6 +38,14 @@ export function BookingWizard({ shopId, services, barbers }: BookingWizardProps)
         <div className="flex-1">
           <StepIndicator currentStep={step} />
         </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => { reset(); onCancel(); }}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <X className="h-5 w-5" />
+        </Button>
       </div>
 
       <AnimatePresence mode="wait">

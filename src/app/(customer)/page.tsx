@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Clock, Users, Scissors } from "lucide-react";
+import Link from "next/link";
+import { Clock, Users, Scissors, Store, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ShopGrid } from "@/features/shops/components/shop-grid";
 import { ShopSearch } from "@/features/shops/components/shop-search";
 import { useShops } from "@/features/shops/hooks/use-shops";
@@ -74,6 +76,31 @@ export default function HomePage() {
         </div>
 
         <ShopGrid shops={shops} loading={loading} />
+      </section>
+
+      {/* Barber CTA */}
+      <section className="border-t bg-gradient-to-br from-primary/5 via-background to-secondary/5">
+        <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+          <div className="flex flex-col items-center text-center md:flex-row md:text-left md:justify-between md:items-center gap-6">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                <Store className="h-7 w-7 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold">Are you a barber?</h3>
+                <p className="mt-1 text-sm text-muted-foreground max-w-md">
+                  Join BarberBook and start managing your bookings online. Set up your shop in minutes.
+                </p>
+              </div>
+            </div>
+            <Link href="/register/barber">
+              <Button size="lg" className="gap-2">
+                Register Your Shop
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

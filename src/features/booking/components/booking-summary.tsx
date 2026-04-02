@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { formatPrice, formatDateTime, formatDuration } from "@/lib/utils/format";
+import { formatPrice, formatDuration } from "@/lib/utils/format";
+import { format, parseISO } from "date-fns";
 import { useBookingStore } from "../stores/booking-store";
 import { createBookingAction } from "../actions/create-booking";
 
@@ -68,7 +69,7 @@ export function BookingSummary() {
             <div>
               <p className="text-sm text-muted-foreground">Date & Time</p>
               <p className="font-medium">
-                {formatDateTime(selectedSlot.slot_start)}
+                {format(parseISO(selectedSlot.slot_start), "MMM d, yyyy 'at' h:mm a")}
               </p>
             </div>
           </div>

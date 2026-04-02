@@ -17,15 +17,17 @@ export function useAvailableSlots(
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Use date string as dependency to avoid re-fetching on Date object reference changes
+  const dateStr = date ? date.toISOString().split("T")[0] : null;
+
   useEffect(() => {
-    if (!barberId || !date) {
+    if (!barberId || !dateStr) {
       setSlots([]);
       return;
     }
 
     async function fetchSlots() {
       setLoading(true);
-      const dateStr = date!.toISOString().split("T")[0];
 
       const { data, error } = await supabase.rpc("get_available_slots", {
         p_barber_id: barberId,
@@ -42,7 +44,7 @@ export function useAvailableSlots(
     }
 
     fetchSlots();
-  }, [supabase, barberId, date, durationMinutes]);
+  }, [supabase, barberId, dateStr, durationMinutes]);
 
   return { slots, loading };
 }

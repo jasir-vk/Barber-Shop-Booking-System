@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useSupabase } from "@/providers/supabase-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { SlotStatusRow } from "./slot-status-row";
 import { QueueSummaryBar } from "./queue-summary-bar";
-import { formatTime } from "@/lib/utils/format";
 import { DEFAULT_SLOT_DURATION } from "@/lib/utils/constants";
 import type { Booking, Service } from "@/types/database";
 
@@ -28,6 +28,7 @@ export function SlotStatusView({ shopId, barberId }: SlotStatusViewProps) {
   const supabase = useSupabase();
   const [slots, setSlots] = useState<SlotDisplay[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showPast, setShowPast] = useState(false);
 
   useEffect(() => {
     async function fetchTodaySlots() {
@@ -123,6 +124,20 @@ export function SlotStatusView({ shopId, barberId }: SlotStatusViewProps) {
     fetchTodaySlots();
   }, [supabase, shopId, barberId]);
 
+  // Split slots into past and upcoming based on current time
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const pastSlots = slots.filter((slot) => {
+    const [h, m] = slot.time.split(":").map(Number);
+    return h * 60 + m + DEFAULT_SLOT_DURATION <= currentMinutes;
+  });
+
+  const upcomingSlots = slots.filter((slot) => {
+    const [h, m] = slot.time.split(":").map(Number);
+    return h * 60 + m + DEFAULT_SLOT_DURATION > currentMinutes;
+  });
+
   const waitingCount = slots.filter(
     (s) => s.status === "waiting" || s.status === "next_up"
   ).length;
@@ -135,13 +150,57 @@ export function SlotStatusView({ shopId, barberId }: SlotStatusViewProps) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-lg">Today&apos;s Schedule</CardTitle>
+        {upcomingSlots.length > 0 && (
+          <span className="text-xs text-muted-foreground">
+            {upcomingSlots.filter((s) => s.status === "available").length} slots available
+          </span>
+        )}
       </CardHeader>
       <CardContent className="space-y-2">
-        {slots.map((slot) => (
-          <SlotStatusRow key={slot.time} slot={slot} />
-        ))}
+        {/* Past slots (collapsed by default) */}
+        {pastSlots.length > 0 && (
+          <div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowPast(!showPast)}
+              className="w-full justify-center gap-2 text-xs text-muted-foreground mb-2"
+            >
+              {showPast ? (
+                <>
+                  <ChevronUp className="h-3 w-3" />
+                  Hide past slots ({pastSlots.length})
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="h-3 w-3" />
+                  Show past slots ({pastSlots.length})
+                </>
+              )}
+            </Button>
+            {showPast && (
+              <div className="space-y-2 opacity-50 mb-3">
+                {pastSlots.map((slot) => (
+                  <SlotStatusRow key={slot.time} slot={slot} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Upcoming slots (always visible) */}
+        {upcomingSlots.length > 0 ? (
+          upcomingSlots.map((slot) => (
+            <SlotStatusRow key={slot.time} slot={slot} />
+          ))
+        ) : (
+          <p className="text-sm text-muted-foreground text-center py-4">
+            No more slots available today.
+          </p>
+        )}
+
         <QueueSummaryBar
           waitingCount={waitingCount}
           slots={slots}

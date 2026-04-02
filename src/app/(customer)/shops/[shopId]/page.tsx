@@ -67,6 +67,7 @@ export default function ShopDetailPage({
                   shopId={shop.id}
                   services={activeServices}
                   barbers={barbers}
+                  onCancel={() => setShowWizard(false)}
                 />
               </CardContent>
             </Card>

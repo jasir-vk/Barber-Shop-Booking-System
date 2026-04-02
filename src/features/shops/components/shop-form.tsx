@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { updateShopAction } from "../actions/shop-actions";
+import { ShopImageUpload } from "./shop-image-upload";
 import type { Shop } from "@/types/database";
 
 const shopSchema = z.object({
@@ -73,6 +74,12 @@ export function ShopForm({ shop }: ShopFormProps) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <ShopImageUpload
+            shopId={shop.id}
+            currentImageUrl={shop.image_url}
+            onUploaded={() => {}}
+          />
+
           <div className="space-y-2">
             <Label htmlFor="name">Shop Name</Label>
             <Input id="name" {...register("name")} />
