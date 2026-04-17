@@ -1,59 +1,89 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, createContext, useContext } from "react";
 import { useSupabase } from "@/providers/supabase-provider";
 import type { Profile } from "@/types/database";
 import type { User } from "@supabase/supabase-js";
 
-interface UseUserReturn {
+interface UserState {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
 }
 
-export function useUser(): UseUserReturn {
+// Global cache so multiple useUser() calls share the same data
+let globalCache: UserState = { user: null, profile: null, loading: true };
+let globalFetchPromise: Promise<void> | null = null;
+let globalListenerSet = false;
+
+export function useUser(): UserState {
   const supabase = useSupabase();
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<UserState>(globalCache);
 
   useEffect(() => {
-    async function getUser() {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-
-      if (user) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", user.id)
-          .single();
-        setProfile(data);
+    // Fast path: use getSession() first (cached, no network call)
+    async function initUser() {
+      if (globalFetchPromise) {
+        await globalFetchPromise;
+        setState({ ...globalCache });
+        return;
       }
 
-      setLoading(false);
-    }
+      globalFetchPromise = (async () => {
+        // getSession() is instant (from memory/cookie), no network round-trip
+        const { data: { session } } = await supabase.auth.getSession();
+        const currentUser = session?.user ?? null;
 
-    getUser();
+        globalCache = { user: currentUser, profile: null, loading: !!currentUser };
+        setState({ ...globalCache });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          const { data } = await supabase
+        if (currentUser) {
+          // Fetch profile in background — user avatar shows immediately from session
+          const { data: profileData } = await supabase
             .from("profiles")
             .select("*")
-            .eq("id", session.user.id)
+            .eq("id", currentUser.id)
             .single();
-          setProfile(data);
-        } else {
-          setProfile(null);
-        }
-      }
-    );
 
-    return () => subscription.unsubscribe();
+          globalCache = { user: currentUser, profile: profileData, loading: false };
+          setState({ ...globalCache });
+        } else {
+          globalCache = { user: null, profile: null, loading: false };
+          setState({ ...globalCache });
+        }
+      })();
+
+      await globalFetchPromise;
+      globalFetchPromise = null;
+    }
+
+    initUser();
+
+    // Listen for auth changes (login/logout) — only set up once globally
+    if (!globalListenerSet) {
+      globalListenerSet = true;
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        const newUser = session?.user ?? null;
+
+        if (newUser) {
+          globalCache = { user: newUser, profile: globalCache.profile, loading: true };
+          setState({ ...globalCache });
+
+          const { data: profileData } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", newUser.id)
+            .single();
+
+          globalCache = { user: newUser, profile: profileData, loading: false };
+        } else {
+          globalCache = { user: null, profile: null, loading: false };
+        }
+
+        setState({ ...globalCache });
+      });
+    }
   }, [supabase]);
 
-  return { user, profile, loading };
+  return state;
 }

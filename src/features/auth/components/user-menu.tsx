@@ -16,16 +16,18 @@ import { useUser } from "../hooks/use-user";
 
 export function UserMenu() {
   const router = useRouter();
-  const { profile, loading } = useUser();
+  const { user, profile, loading } = useUser();
 
-  if (loading || !profile) return null;
+  if (!user) return null;
 
-  const initials = profile.full_name
+  // Use profile name if available, otherwise fall back to user metadata (instant from session)
+  const displayName = profile?.full_name || user.user_metadata?.full_name || user.email || "";
+  const initials = displayName
     .split(" ")
-    .map((n) => n[0])
+    .map((n: string) => n[0])
     .join("")
     .toUpperCase()
-    .slice(0, 2);
+    .slice(0, 2) || "U";
 
   return (
     <DropdownMenu>
@@ -35,14 +37,14 @@ export function UserMenu() {
         }
       >
         <Avatar className="h-9 w-9">
-          <AvatarImage src={profile.avatar_url || undefined} />
+          <AvatarImage src={profile?.avatar_url || undefined} />
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <div className="px-2 py-1.5">
-          <p className="text-sm font-medium">{profile.full_name}</p>
-          <p className="text-xs text-muted-foreground capitalize">{profile.role}</p>
+          <p className="text-sm font-medium">{displayName}</p>
+          <p className="text-xs text-muted-foreground capitalize">{profile?.role || "customer"}</p>
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/profile")}>

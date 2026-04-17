@@ -161,12 +161,18 @@
   }
   body {
     @apply bg-background text-foreground;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
   html {
     @apply font-sans scroll-smooth;
   }
   button, [role="button"], a, [type="submit"], [type="button"] {
     cursor: pointer;
+  }
+  /* Smooth theme transitions for cards, borders, and surfaces */
+  .dark *,
+  :root * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.15s ease;
   }
 }
 

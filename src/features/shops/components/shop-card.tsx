@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MapPin, Scissors, Users, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { formatPrice } from "@/lib/utils/format";
 import { useUser } from "@/features/auth/hooks/use-user";
 import type { ShopWithServices } from "../types/shop";
@@ -64,6 +66,22 @@ export function ShopCard({ shop }: ShopCardProps) {
               {shop.address}, {shop.city}
             </span>
           </div>
+          {/* Barber avatar */}
+          {shop.owner && (
+            <>
+              <Separator className="my-3" />
+              <div className="flex items-center gap-2">
+                <Avatar className="h-6 w-6">
+                  <AvatarImage src={shop.owner.avatar_url || undefined} />
+                  <AvatarFallback className="text-[10px]">
+                    {shop.owner.full_name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-xs text-muted-foreground">{shop.owner.full_name}</span>
+              </div>
+            </>
+          )}
+
           <div className="mt-3 flex items-center justify-between">
             <span className="text-sm font-medium">
               {minPrice !== null ? `From ${formatPrice(minPrice)}` : "No services yet"}

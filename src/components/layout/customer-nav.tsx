@@ -17,7 +17,8 @@ export function CustomerNav() {
   const [open, setOpen] = useState(false);
   const { user, profile, loading } = useUser();
 
-  const isLoggedIn = !!user && !!profile;
+  // Show as logged in as soon as user session exists (don't wait for profile)
+  const isLoggedIn = !!user;
 
   const authLinks = [
     { href: "/", label: "Discover", icon: Scissors },

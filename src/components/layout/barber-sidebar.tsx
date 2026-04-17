@@ -11,10 +11,14 @@ import {
   Store,
   LogOut,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ThemeToggle } from "./theme-toggle";
+import { useUser } from "@/features/auth/hooks/use-user";
+import { logoutAction } from "@/features/auth/actions/logout";
 import { APP_NAME } from "@/lib/utils/constants";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +33,8 @@ const sidebarLinks = [
 
 export function BarberSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { profile } = useUser();
 
   return (
     <aside className="hidden w-64 shrink-0 border-r bg-sidebar lg:block">
@@ -68,9 +74,35 @@ export function BarberSidebar() {
           </nav>
         </ScrollArea>
 
-        {/* Footer */}
-        <div className="border-t p-3">
-          <div className="flex items-center justify-between">
+        {/* Footer — Barber Profile + Logout */}
+        <div className="border-t p-3 space-y-2">
+          {profile && (
+            <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+              <Avatar className="h-9 w-9">
+                <AvatarImage src={profile.avatar_url || undefined} />
+                <AvatarFallback className="text-xs font-medium">
+                  {profile.full_name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{profile.full_name}</p>
+                <p className="text-xs text-muted-foreground capitalize">{profile.role}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0 text-muted-foreground hover:text-destructive"
+                onClick={async () => {
+                  await logoutAction();
+                  router.push("/login");
+                  router.refresh();
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          <div className="px-1">
             <ThemeToggle />
           </div>
         </div>

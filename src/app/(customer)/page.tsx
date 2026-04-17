@@ -18,10 +18,15 @@ const features = [
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
-  const { shops, loading } = useShops({ search });
+  const [city, setCity] = useState("");
+  const { shops, allCities, loading } = useShops({ search, city });
 
   const handleSearch = useCallback((query: string) => {
     setSearch(query);
+  }, []);
+
+  const handleCityChange = useCallback((c: string) => {
+    setCity(c);
   }, []);
 
   return (
@@ -42,7 +47,7 @@ export default function HomePage() {
           </p>
 
           <div className="mx-auto mt-8 max-w-lg">
-            <ShopSearch onSearch={handleSearch} />
+            <ShopSearch onSearch={handleSearch} onCityChange={handleCityChange} cities={allCities} />
           </div>
         </div>
       </section>
@@ -68,10 +73,12 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <div className="mb-8">
           <h2 className="text-2xl font-semibold tracking-tight">
-            {search ? `Results for "${search}"` : "Popular Shops"}
+            {search || city
+              ? `Results${search ? ` for "${search}"` : ""}${city ? ` in ${city}` : ""}`
+              : "Popular Shops"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {search ? `${shops.length} shops found` : "Discover barber shops near you"}
+            {search || city ? `${shops.length} shops found` : "Discover barber shops near you"}
           </p>
         </div>
 

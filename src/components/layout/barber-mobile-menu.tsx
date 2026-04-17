@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Calendar,
@@ -9,9 +10,12 @@ import {
   Clock,
   Users,
   Store,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { logoutAction } from "@/features/auth/actions/logout";
 import { APP_NAME } from "@/lib/utils/constants";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +34,7 @@ interface BarberMobileMenuProps {
 
 export function BarberMobileMenu({ onNavigate }: BarberMobileMenuProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <div className="flex h-full flex-col">
@@ -65,6 +70,22 @@ export function BarberMobileMenu({ onNavigate }: BarberMobileMenuProps) {
           })}
         </nav>
       </ScrollArea>
+
+      <div className="border-t p-3">
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"
+          onClick={async () => {
+            await logoutAction();
+            onNavigate();
+            router.push("/login");
+            router.refresh();
+          }}
+        >
+          <LogOut className="h-4 w-4" />
+          Logout
+        </Button>
+      </div>
     </div>
   );
 }

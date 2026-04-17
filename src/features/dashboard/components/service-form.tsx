@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { serviceSchema, type ServiceInput } from "../validators/service-schema";
+import { serviceSchema, type ServiceInput, dollarsToCents, centsToDollars } from "../validators/service-schema";
 import { createServiceAction, updateServiceAction } from "../actions/service-actions";
 import type { Service } from "@/types/database";
 
@@ -45,17 +45,41 @@ export function ServiceForm({ open, onOpenChange, shopId, service, onSuccess }: 
           name: service.name,
           description: service.description || "",
           duration_minutes: service.duration_minutes,
-          price_cents: service.price_cents,
+          price_dollars: centsToDollars(service.price_cents),
         }
-      : { name: "", description: "", duration_minutes: 30, price_cents: 2000 },
+      : { name: "", description: "", duration_minutes: 30, price_dollars: 20 },
   });
+
+  // Reset form values when service prop changes (switching between add/edit)
+  useEffect(() => {
+    if (open) {
+      reset(
+        service
+          ? {
+              name: service.name,
+              description: service.description || "",
+              duration_minutes: service.duration_minutes,
+              price_dollars: centsToDollars(service.price_cents),
+            }
+          : { name: "", description: "", duration_minutes: 30, price_dollars: 20 }
+      );
+    }
+  }, [open, service, reset]);
 
   async function onSubmit(data: ServiceInput) {
     setLoading(true);
 
+    // Convert dollars to cents for storage
+    const payload = {
+      name: data.name,
+      description: data.description,
+      duration_minutes: data.duration_minutes,
+      price_cents: dollarsToCents(data.price_dollars),
+    };
+
     const result = isEditing
-      ? await updateServiceAction(service!.id, data)
-      : await createServiceAction(shopId, data);
+      ? await updateServiceAction(service!.id, payload)
+      : await createServiceAction(shopId, payload);
 
     if (result.success) {
       toast.success(isEditing ? "Service updated" : "Service created");
@@ -102,14 +126,21 @@ export function ServiceForm({ open, onOpenChange, shopId, service, onSuccess }: 
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price">Price (cents)</Label>
-              <Input
-                id="price"
-                type="number"
-                {...register("price_cents", { valueAsNumber: true })}
-              />
-              {errors.price_cents && (
-                <p className="text-xs text-destructive">{errors.price_cents.message}</p>
+              <Label htmlFor="price">Price ($)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  className="pl-7"
+                  placeholder="25.00"
+                  {...register("price_dollars", { valueAsNumber: true })}
+                />
+              </div>
+              {errors.price_dollars && (
+                <p className="text-xs text-destructive">{errors.price_dollars.message}</p>
               )}
             </div>
           </div>
