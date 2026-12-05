@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShopGrid } from "@/features/shops/components/shop-grid";
 import { ShopSearch } from "@/features/shops/components/shop-search";
+import { PullToRefresh } from "@/components/shared/pull-to-refresh";
 import { useShops } from "@/features/shops/hooks/use-shops";
 import { APP_NAME } from "@/lib/utils/constants";
 
@@ -19,7 +20,7 @@ const features = [
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("");
-  const { shops, allCities, loading } = useShops({ search, city });
+  const { shops, allCities, loading, refetch } = useShops({ search, city });
 
   const handleSearch = useCallback((query: string) => {
     setSearch(query);
@@ -30,7 +31,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div>
+    <PullToRefresh onRefresh={refetch}>
       {/* Hero */}
       <section className="gradient-hero">
         <div className="mx-auto max-w-7xl px-4 py-20 text-center md:py-28 md:px-6">
@@ -109,6 +110,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </div>
+    </PullToRefresh>
   );
 }

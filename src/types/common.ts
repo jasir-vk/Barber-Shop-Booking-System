@@ -25,3 +25,14 @@ export type PaymentStatus = "pending" | "succeeded" | "failed" | "refunded";
 export type QueueEntryStatus = "waiting" | "in_service" | "completed" | "removed";
 
 export type SwapRequestStatus = "pending" | "accepted" | "declined" | "expired" | "cancelled";
+
+export type ShopBarberRole = "owner" | "barber";
+export type ShopBarberStatus = "active" | "removed";
+
+export type NotificationType =
+  | "booking_confirmed"
+  | "booking_cancelled"
+  | "booking_rescheduled"
+  | "swap_requested"
+  | "swap_accepted"
+  | "swap_declined";

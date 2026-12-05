@@ -7,6 +7,7 @@ import { ListSkeleton } from "@/components/shared/loading-skeleton";
 import { BookingCard } from "@/features/booking/components/booking-card";
 import { SwapNotification } from "@/features/swap/components/swap-notification";
 import { SwapRequestsList } from "@/features/swap/components/swap-requests-list";
+import { PullToRefresh } from "@/components/shared/pull-to-refresh";
 import { useBookings } from "@/features/booking/hooks/use-bookings";
 import { useSwapRequests } from "@/features/swap/hooks/use-swap-requests";
 
@@ -19,7 +20,12 @@ export default function BookingsPage() {
     refetch();
   }
 
+  async function handleRefresh() {
+    await Promise.all([refetch(), refetchSwaps()]);
+  }
+
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
       <PageHeader
         title="My Bookings"
@@ -64,5 +70,6 @@ export default function BookingsPage() {
         )}
       </div>
     </div>
+    </PullToRefresh>
   );
 }

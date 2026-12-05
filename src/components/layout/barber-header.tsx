@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Bell } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -8,6 +8,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { BarberMobileMenu } from "./barber-mobile-menu";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { useState } from "react";
 
 export function BarberHeader() {
@@ -30,9 +31,7 @@ export function BarberHeader() {
       <div className="flex-1" />
 
       {/* Actions */}
-      <Button variant="ghost" size="icon" className="relative">
-        <Bell className="h-4 w-4" />
-      </Button>
+      <NotificationBell />
     </header>
   );
 }

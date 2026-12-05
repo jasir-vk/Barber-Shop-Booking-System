@@ -3,15 +3,49 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { Loader2, Calendar, User, Scissors, Clock, CheckCircle2, PartyPopper } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { formatPrice, formatDuration } from "@/lib/utils/format";
 import { format, parseISO } from "date-fns";
 import { useBookingStore } from "../stores/booking-store";
 import { createBookingAction } from "../actions/create-booking";
+
+function fireConfettiBurst() {
+  const duration = 1200;
+  const end = Date.now() + duration;
+  const colors = ["#7c3aed", "#f59e0b", "#22c55e"];
+
+  (function frame() {
+    confetti({
+      particleCount: 3,
+      angle: 60,
+      spread: 60,
+      origin: { x: 0.5, y: 0.7 },
+      colors,
+    });
+    confetti({
+      particleCount: 3,
+      angle: 120,
+      spread: 60,
+      origin: { x: 0.5, y: 0.7 },
+      colors,
+    });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+
+  confetti({
+    particleCount: 80,
+    spread: 100,
+    origin: { y: 0.6 },
+    colors,
+  });
+}
 
 function SuccessAnimation({ serviceName, dateTime, onDone }: { serviceName: string; dateTime: string; onDone: () => void }) {
   return (
@@ -96,7 +130,7 @@ export function BookingSummary() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const { shopId, selectedService, selectedBarber, selectedSlot, reset } =
+  const { shopId, selectedService, selectedBarber, selectedSlot, notes, setNotes, reset } =
     useBookingStore();
 
   if (!selectedService || !selectedBarber || !selectedSlot || !shopId) {
@@ -114,15 +148,17 @@ export function BookingSummary() {
       service_id: selectedService!.id,
       starts_at: selectedSlot!.slot_start,
       ends_at: selectedSlot!.slot_end,
+      notes: notes.trim() || undefined,
     });
 
     if (result.success) {
       setSuccess(true);
-      // Wait 2.5 seconds to show animation, then redirect
+      fireConfettiBurst();
+      // Wait 2 seconds to show animation, then redirect
       setTimeout(() => {
         reset();
         router.push("/bookings");
-      }, 2500);
+      }, 2000);
     } else {
       toast.error(result.error);
       setLoading(false);
@@ -147,7 +183,7 @@ export function BookingSummary() {
         ) : (
           <motion.div key="form" exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }}>
             <h3 className="text-lg font-semibold mb-4">Review & Confirm</h3>
-            <Card>
+            <Card className="glass-card">
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-3">
                   <Scissors className="h-5 w-5 text-muted-foreground" />
@@ -183,6 +219,19 @@ export function BookingSummary() {
                       {formatDuration(selectedService.duration_minutes)}
                     </p>
                   </div>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="booking-notes">Special requests (optional)</Label>
+                  <Textarea
+                    id="booking-notes"
+                    placeholder='e.g. "Please leave the sides longer", "First time visit"'
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    maxLength={500}
+                  />
                 </div>
 
                 <Separator />

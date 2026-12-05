@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, X } from "lucide-react";
-import { StepIndicator } from "./step-indicator";
+import { StepIndicator } from "@/components/ui/step-indicator";
+
+const BOOKING_STEPS = ["Service", "Barber", "Date & Time", "Confirm"];
 import { ServicePicker } from "./service-picker";
 import { BarberPicker } from "./barber-picker";
 import { TimeSlotPicker } from "./time-slot-picker";
@@ -36,7 +38,7 @@ export function BookingWizard({ shopId, services, barbers, onCancel }: BookingWi
           </Button>
         )}
         <div className="flex-1">
-          <StepIndicator currentStep={step} />
+          <StepIndicator steps={BOOKING_STEPS} currentStep={step} />
         </div>
         <Button
           variant="ghost"

@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/features/notifications/actions/create-notification";
 import type { Result } from "@/types/common";
 
 export async function respondSwapAction(
@@ -16,7 +17,7 @@ export async function respondSwapAction(
   // Verify user is the target
   const { data: swap } = await supabase
     .from("swap_requests")
-    .select("target_id, status")
+    .select("target_id, requester_id, status")
     .eq("id", swapId)
     .single();
 
@@ -31,6 +32,15 @@ export async function respondSwapAction(
       .eq("id", swapId);
 
     if (error) return { success: false, error: error.message };
+
+    await createNotification(
+      swap.requester_id,
+      "swap_declined",
+      "Swap declined",
+      "Your booking swap request was declined",
+      "/bookings"
+    );
+
     return { success: true, data: { message: "Swap declined" } };
   }
 
@@ -38,6 +48,23 @@ export async function respondSwapAction(
   const { error } = await supabase.rpc("execute_swap", { p_swap_id: swapId });
 
   if (error) return { success: false, error: error.message };
+
+  await Promise.all([
+    createNotification(
+      swap.requester_id,
+      "swap_accepted",
+      "Swap accepted",
+      "Your booking swap request was accepted — times have been swapped",
+      "/bookings"
+    ),
+    createNotification(
+      swap.target_id,
+      "swap_accepted",
+      "Swap completed",
+      "You accepted a booking swap — times have been swapped",
+      "/bookings"
+    ),
+  ]);
 
   return { success: true, data: { message: "Swap completed! Times have been swapped." } };
 }

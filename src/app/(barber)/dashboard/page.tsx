@@ -5,6 +5,7 @@ import { useSupabase } from "@/providers/supabase-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsGrid } from "@/features/dashboard/components/stats-grid";
 import { TodaySchedule } from "@/features/dashboard/components/today-schedule";
+import { RevenueChart } from "@/features/dashboard/components/revenue-chart";
 import { useDashboardStats } from "@/features/dashboard/hooks/use-dashboard-stats";
 
 export default function DashboardPage() {
@@ -27,7 +28,7 @@ export default function DashboardPage() {
     getShop();
   }, [supabase]);
 
-  const { stats, loading } = useDashboardStats(shopId);
+  const { stats, dailyRevenue, loading } = useDashboardStats(shopId);
 
   return (
     <div className="space-y-8">
@@ -42,6 +43,7 @@ export default function DashboardPage() {
         totalBookings={stats.totalBookings}
         loading={loading}
       />
+      <RevenueChart data={dailyRevenue} loading={loading} />
       {shopId && <TodaySchedule shopId={shopId} />}
     </div>
   );

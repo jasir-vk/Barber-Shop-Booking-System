@@ -1,5 +1,6 @@
 import { Scissors } from "lucide-react";
 import { APP_NAME, APP_DESCRIPTION } from "@/lib/utils/constants";
+import { PageTransition } from "@/components/shared/page-transition";
 
 export default function AuthLayout({
   children,
@@ -21,7 +22,9 @@ export default function AuthLayout({
 
       {/* Right panel — Form */}
       <div className="flex items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          <PageTransition>{children}</PageTransition>
+        </div>
       </div>
     </div>
   );

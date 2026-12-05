@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "@/features/auth/components/user-menu";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { useUser } from "@/features/auth/hooks/use-user";
 import { APP_NAME } from "@/lib/utils/constants";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function CustomerNav() {
               <Button
                 variant={pathname === link.href ? "secondary" : "ghost"}
                 size="sm"
-                className={cn("gap-2", pathname === link.href && "font-medium")}
+                className={cn("gap-2", pathname === link.href && "font-medium gradient-border")}
               >
                 <link.icon className="h-4 w-4" />
                 {link.label}
@@ -54,6 +55,7 @@ export function CustomerNav() {
           ))}
 
           <ThemeToggle />
+          {isLoggedIn && <NotificationBell />}
 
           {!loading && (
             isLoggedIn ? (
@@ -80,6 +82,7 @@ export function CustomerNav() {
         {/* Mobile Menu */}
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
+          {isLoggedIn && <NotificationBell />}
           {!loading && isLoggedIn && <UserMenu />}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" size="icon" />}>

@@ -59,6 +59,9 @@ test.describe("Phase 2 — Barber Registration", () => {
     await page.fill("#email", TEST_BARBER.email);
     await page.fill("#password", TEST_BARBER.password);
     await page.fill("#confirm_password", TEST_BARBER.password);
+
+    await page.click("button:has-text('Next')");
+
     await page.fill("#shop_name", TEST_BARBER.shopName);
     await page.fill("#shop_address", TEST_BARBER.shopAddress);
     await page.fill("#shop_city", TEST_BARBER.shopCity);

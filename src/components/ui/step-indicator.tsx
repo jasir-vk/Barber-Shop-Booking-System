@@ -2,13 +2,12 @@
 
 import { cn } from "@/lib/utils";
 
-const steps = ["Service", "Barber", "Date & Time", "Confirm"];
-
 interface StepIndicatorProps {
+  steps: string[];
   currentStep: number;
 }
 
-export function StepIndicator({ currentStep }: StepIndicatorProps) {
+export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
   return (
     <div className="flex items-center gap-2">
       {steps.map((label, i) => {
@@ -21,13 +20,20 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
             <div className="flex items-center gap-2 flex-1">
               <div
                 className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors",
-                  isCompleted && "bg-primary text-primary-foreground",
-                  isActive && "bg-primary text-primary-foreground ring-4 ring-primary/20",
-                  !isActive && !isCompleted && "bg-muted text-muted-foreground"
+                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
+                  isActive && "p-[2px] bg-gradient-to-r from-primary to-secondary"
                 )}
               >
-                {isCompleted ? "✓" : stepNum}
+                <div
+                  className={cn(
+                    "flex h-full w-full items-center justify-center rounded-full text-xs font-medium transition-colors",
+                    isCompleted && "bg-primary text-primary-foreground",
+                    isActive && "bg-primary text-primary-foreground",
+                    !isActive && !isCompleted && "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {isCompleted ? "✓" : stepNum}
+                </div>
               </div>
               <span
                 className={cn(

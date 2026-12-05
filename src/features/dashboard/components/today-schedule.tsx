@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSupabase } from "@/providers/supabase-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ListSkeleton } from "@/components/shared/loading-skeleton";
 import { formatTime } from "@/lib/utils/format";
 import type { BookingWithDetails } from "@/types/database";
 
@@ -43,7 +44,7 @@ export function TodaySchedule({ shopId }: TodayScheduleProps) {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <ListSkeleton items={3} />
         ) : bookings.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No appointments scheduled for today.

@@ -101,6 +101,7 @@ export function TimeSlotPicker() {
                   key={slot.slot_start}
                   variant={isSelected ? "default" : "outline"}
                   size="sm"
+                  className={cn(isSelected && "gradient-border")}
                   onClick={() => setSlot(slot)}
                 >
                   {formatTime(time)}

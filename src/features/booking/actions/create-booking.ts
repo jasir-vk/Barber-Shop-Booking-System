@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createBookingSchema } from "../validators/booking-schema";
+import { createNotification } from "@/features/notifications/actions/create-notification";
+import { formatDateTime } from "@/lib/utils/format";
 import type { Result } from "@/types/common";
 
 export async function createBookingAction(input: {
@@ -71,6 +73,22 @@ export async function createBookingAction(input: {
     }
     return { success: false, error: error.message };
   }
+
+  const when = formatDateTime(parsed.data.starts_at);
+  await createNotification(
+    parsed.data.barber_id,
+    "booking_confirmed",
+    "New booking",
+    `A customer booked an appointment for ${when}`,
+    "/dashboard/appointments"
+  );
+  await createNotification(
+    user.id,
+    "booking_confirmed",
+    "Booking confirmed",
+    `Your appointment is confirmed for ${when}`,
+    `/bookings/${booking.id}`
+  );
 
   return { success: true, data: { id: booking.id } };
 }

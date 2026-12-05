@@ -46,3 +46,4 @@ export const SLOT_LABELS = {
 export const DEPOSIT_PERCENTAGE = 50;
 export const BOOKING_EXPIRY_MINUTES = 15;
 export const DEFAULT_SLOT_DURATION = 30;
+export const CANCELLATION_CUTOFF_HOURS = 2;

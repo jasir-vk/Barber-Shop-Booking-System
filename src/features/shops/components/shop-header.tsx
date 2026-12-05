@@ -1,12 +1,14 @@
-import { MapPin, Phone, Scissors } from "lucide-react";
+import { MapPin, Phone, Scissors, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Shop } from "@/types/database";
 
 interface ShopHeaderProps {
   shop: Shop;
+  avgRating?: number | null;
+  reviewCount?: number;
 }
 
-export function ShopHeader({ shop }: ShopHeaderProps) {
+export function ShopHeader({ shop, avgRating, reviewCount }: ShopHeaderProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl">
       {/* Cover image */}
@@ -28,9 +30,18 @@ export function ShopHeader({ shop }: ShopHeaderProps) {
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6">
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white md:text-3xl">
-              {shop.name}
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-bold text-white md:text-3xl">
+                {shop.name}
+              </h1>
+              {avgRating != null && (
+                <span className="flex items-center gap-1 text-sm font-medium text-white/90">
+                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  {avgRating.toFixed(1)}
+                  <span className="text-white/70">({reviewCount})</span>
+                </span>
+              )}
+            </div>
             <div className="mt-2 flex items-center gap-4 text-sm text-white/80">
               <span className="flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" />

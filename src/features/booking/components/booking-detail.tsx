@@ -1,18 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Calendar, User, Scissors, Clock, ArrowLeft, Loader2 } from "lucide-react";
+import { MapPin, Calendar, User, Scissors, Clock, ArrowLeft, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { StarRating } from "@/components/shared/star-rating";
 import { BookingStatusTimeline } from "./booking-status-timeline";
+import { RescheduleDialog } from "./reschedule-dialog";
+import { ReviewForm } from "@/features/reviews/components/review-form";
+import { useSupabase } from "@/providers/supabase-provider";
 import { formatDateTime, formatPrice, formatDuration } from "@/lib/utils/format";
 import { cancelBookingAction } from "../actions/cancel-booking";
-import type { BookingWithDetails } from "@/types/database";
+import { CANCELLATION_CUTOFF_HOURS } from "@/lib/utils/constants";
+import type { BookingWithDetails, Review } from "@/types/database";
 
 interface BookingDetailProps {
   booking: BookingWithDetails;
@@ -21,10 +26,34 @@ interface BookingDetailProps {
 
 export function BookingDetail({ booking, onUpdate }: BookingDetailProps) {
   const router = useRouter();
+  const supabase = useSupabase();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [existingReview, setExistingReview] = useState<Review | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(booking.status === "completed");
 
-  const canCancel = ["pending", "confirmed"].includes(booking.status);
+  const isCancellableStatus = ["pending", "confirmed"].includes(booking.status);
+  const hoursUntilStart = (new Date(booking.starts_at).getTime() - Date.now()) / (1000 * 60 * 60);
+  const tooLateToCancel = hoursUntilStart < CANCELLATION_CUTOFF_HOURS;
+  const canCancel = isCancellableStatus && !tooLateToCancel;
+
+  async function fetchReview() {
+    const { data } = await supabase
+      .from("reviews")
+      .select("*")
+      .eq("booking_id", booking.id)
+      .maybeSingle();
+    setExistingReview(data as Review | null);
+    setReviewLoading(false);
+  }
+
+  useEffect(() => {
+    if (booking.status !== "completed") return;
+    fetchReview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, booking.id, booking.status]);
 
   async function handleCancel() {
     setCancelling(true);
@@ -100,10 +129,51 @@ export function BookingDetail({ booking, onUpdate }: BookingDetailProps) {
             </span>
           </div>
 
-          {canCancel && (
-            <Button variant="destructive" className="w-full" onClick={() => setCancelOpen(true)}>
-              Cancel Booking
-            </Button>
+          {isCancellableStatus && (
+            <div className="space-y-1.5">
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  disabled={tooLateToCancel}
+                  title={tooLateToCancel ? "Too late to reschedule. Contact the shop directly." : undefined}
+                  onClick={() => setRescheduleOpen(true)}
+                >
+                  Reschedule
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="flex-1"
+                  disabled={tooLateToCancel}
+                  title={tooLateToCancel ? "Too late to cancel. Contact the shop directly." : undefined}
+                  onClick={() => setCancelOpen(true)}
+                >
+                  Cancel Booking
+                </Button>
+              </div>
+              {tooLateToCancel && (
+                <p className="text-center text-xs text-muted-foreground">
+                  Too late to cancel or reschedule. Contact the shop directly.
+                </p>
+              )}
+            </div>
+          )}
+
+          {booking.status === "completed" && !reviewLoading && (
+            <>
+              <Separator />
+              {existingReview ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Your rating</span>
+                  <StarRating rating={existingReview.rating} />
+                </div>
+              ) : (
+                <Button variant="outline" className="w-full gap-2" onClick={() => setReviewOpen(true)}>
+                  <Star className="h-4 w-4" />
+                  Rate Your Visit
+                </Button>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
@@ -119,6 +189,20 @@ export function BookingDetail({ booking, onUpdate }: BookingDetailProps) {
         variant="destructive"
         onConfirm={handleCancel}
         loading={cancelling}
+      />
+
+      <RescheduleDialog
+        open={rescheduleOpen}
+        onOpenChange={setRescheduleOpen}
+        booking={booking}
+        onRescheduled={onUpdate}
+      />
+
+      <ReviewForm
+        open={reviewOpen}
+        onOpenChange={setReviewOpen}
+        bookingId={booking.id}
+        onSubmitted={fetchReview}
       />
     </div>
   );

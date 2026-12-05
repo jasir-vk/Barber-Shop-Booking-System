@@ -20,25 +20,26 @@ export function StatsGrid({ todayBookings, monthRevenue, queueCount, totalBookin
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatsCard
         title="Today's Bookings"
-        value={String(todayBookings)}
+        value={todayBookings}
         description="appointments scheduled"
         icon={Calendar}
       />
       <StatsCard
         title="Revenue"
-        value={formatPrice(monthRevenue)}
+        value={monthRevenue}
+        formatValue={formatPrice}
         description="this month"
         icon={DollarSign}
       />
       <StatsCard
         title="Queue"
-        value={String(queueCount)}
+        value={queueCount}
         description="people waiting"
         icon={Users}
       />
       <StatsCard
         title="Total Bookings"
-        value={String(totalBookings)}
+        value={totalBookings}
         description="all time"
         icon={TrendingUp}
       />

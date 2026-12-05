@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/features/notifications/actions/create-notification";
 import type { Result } from "@/types/common";
 
 export async function createSwapAction(input: {
@@ -78,6 +79,14 @@ export async function createSwapAction(input: {
     }
     return { success: false, error: error.message };
   }
+
+  await createNotification(
+    tgtBooking.customer_id,
+    "swap_requested",
+    "Swap request received",
+    "Another customer wants to swap booking times with you",
+    "/bookings"
+  );
 
   return { success: true, data: { id: data.id } };
 }

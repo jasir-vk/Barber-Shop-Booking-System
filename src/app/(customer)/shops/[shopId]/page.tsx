@@ -7,7 +7,9 @@ import { ShopInfo } from "@/features/shops/components/shop-info";
 import { BarberList } from "@/features/shops/components/barber-list";
 import { BookingWizard } from "@/features/booking/components/booking-wizard";
 import { SlotStatusView } from "@/features/booking/components/slot-status-view";
+import { ReviewList } from "@/features/reviews/components/review-list";
 import { useShop } from "@/features/shops/hooks/use-shop";
+import { useShopBarbers } from "@/features/shops/hooks/use-shop-barbers";
 import { useUser } from "@/features/auth/hooks/use-user";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ export default function ShopDetailPage({
 }) {
   const { shopId } = use(params);
   const { shop, loading } = useShop(shopId);
+  const { barbers: shopBarbers, loading: barbersLoading } = useShopBarbers(shopId);
   const { user, loading: authLoading } = useUser();
   const [showWizard, setShowWizard] = useState(false);
 
@@ -46,11 +49,15 @@ export default function ShopDetailPage({
   }
 
   const activeServices = shop.services?.filter((s) => s.is_active) ?? [];
-  const barbers = shop.owner ? [shop.owner] : [];
+  const barbers = !barbersLoading && shopBarbers.length > 0
+    ? shopBarbers
+    : shop.owner
+    ? [shop.owner]
+    : [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 space-y-6">
-      <ShopHeader shop={shop} />
+      <ShopHeader shop={shop} avgRating={shop.avgRating} reviewCount={shop.reviewCount} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
@@ -103,7 +110,9 @@ export default function ShopDetailPage({
             </Card>
           )}
 
-          {shop.owner && <BarberList barbers={barbers} />}
+          {barbers.length > 0 && <BarberList barbers={barbers} />}
+
+          <ReviewList reviews={shop.reviews ?? []} avgRating={shop.avgRating ?? null} />
         </div>
 
         <div className="space-y-6">

@@ -31,6 +31,13 @@ test.describe("Phase 1 — Pages Load", () => {
   test("Barber register page loads with shop fields", async ({ page }) => {
     await page.goto("/register/barber");
     await expect(page.locator("text=Register as a barber")).toBeVisible();
+
+    await page.fill("#full_name", "Test Barber");
+    await page.fill("#email", "test-barber@example.com");
+    await page.fill("#password", "TestPass123");
+    await page.fill("#confirm_password", "TestPass123");
+    await page.click("button:has-text('Next')");
+
     await expect(page.locator("#shop_name")).toBeVisible();
     await expect(page.locator("#shop_address")).toBeVisible();
     await expect(page.locator("#shop_city")).toBeVisible();

@@ -10,6 +10,11 @@ interface DashboardStats {
   totalBookings: number;
 }
 
+export interface DailyRevenue {
+  date: string;
+  revenue: number;
+}
+
 export function useDashboardStats(shopId: string | null) {
   const supabase = useSupabase();
   const [stats, setStats] = useState<DashboardStats>({
@@ -18,14 +23,17 @@ export function useDashboardStats(shopId: string | null) {
     queueCount: 0,
     totalBookings: 0,
   });
+  const [dailyRevenue, setDailyRevenue] = useState<DailyRevenue[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!shopId) return;
 
     async function fetchStats() {
-      const today = new Date().toISOString().split("T")[0];
-      const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+      const now = new Date();
+      const today = now.toISOString().split("T")[0];
+      const monthStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      const monthStart = monthStartDate.toISOString();
 
       const [todayRes, revenueRes, queueRes, totalRes] = await Promise.all([
         supabase
@@ -37,7 +45,7 @@ export function useDashboardStats(shopId: string | null) {
           .not("status", "in", '("cancelled","no_show")'),
         supabase
           .from("bookings")
-          .select("price_cents")
+          .select("price_cents, starts_at")
           .eq("shop_id", shopId)
           .eq("status", "completed")
           .gte("starts_at", monthStart),
@@ -53,8 +61,24 @@ export function useDashboardStats(shopId: string | null) {
           .not("status", "in", '("cancelled","no_show")'),
       ]);
 
-      const revenue = (revenueRes.data ?? []).reduce((sum, b) => sum + b.price_cents, 0);
+      const revenueRows = revenueRes.data ?? [];
+      const revenue = revenueRows.reduce((sum, b) => sum + b.price_cents, 0);
 
+      // Build a day-by-day revenue series for the current month so far
+      const daysSoFar = now.getDate();
+      const revenueByDay = new Map<string, number>();
+      for (const row of revenueRows as { price_cents: number; starts_at: string }[]) {
+        const day = row.starts_at.split("T")[0];
+        revenueByDay.set(day, (revenueByDay.get(day) ?? 0) + row.price_cents);
+      }
+
+      const series: DailyRevenue[] = [];
+      for (let d = 1; d <= daysSoFar; d++) {
+        const date = new Date(now.getFullYear(), now.getMonth(), d).toISOString().split("T")[0];
+        series.push({ date, revenue: revenueByDay.get(date) ?? 0 });
+      }
+
+      setDailyRevenue(series);
       setStats({
         todayBookings: todayRes.count ?? 0,
         monthRevenue: revenue,
@@ -67,5 +91,5 @@ export function useDashboardStats(shopId: string | null) {
     fetchStats();
   }, [supabase, shopId]);
 
-  return { stats, loading };
+  return { stats, dailyRevenue, loading };
 }

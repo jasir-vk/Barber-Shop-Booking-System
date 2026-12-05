@@ -1,4 +1,13 @@
-import type { BookingStatus, PaymentStatus, QueueEntryStatus, SwapRequestStatus, UserRole } from "./common";
+import type {
+  BookingStatus,
+  PaymentStatus,
+  QueueEntryStatus,
+  SwapRequestStatus,
+  UserRole,
+  ShopBarberRole,
+  ShopBarberStatus,
+  NotificationType,
+} from "./common";
 
 export interface Profile {
   id: string;
@@ -134,4 +143,43 @@ export interface SwapRequestWithDetails extends SwapRequest {
   target: Profile;
   requester_booking: Booking;
   target_booking: Booking;
+}
+
+export interface Review {
+  id: string;
+  booking_id: string;
+  customer_id: string;
+  shop_id: string;
+  barber_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface ReviewWithCustomer extends Review {
+  customer: Profile;
+}
+
+export interface ShopBarber {
+  id: string;
+  shop_id: string;
+  barber_id: string;
+  role: ShopBarberRole;
+  status: ShopBarberStatus;
+  created_at: string;
+}
+
+export interface ShopBarberWithProfile extends ShopBarber {
+  barber: Profile;
+}
+
+export interface Notification {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link: string | null;
+  read: boolean;
+  created_at: string;
 }

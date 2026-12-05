@@ -149,7 +149,7 @@ export function SlotStatusView({ shopId, barberId }: SlotStatusViewProps) {
   if (slots.length === 0) return null;
 
   return (
-    <Card>
+    <Card className="glass-card">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-lg">Today&apos;s Schedule</CardTitle>
         {upcomingSlots.length > 0 && (

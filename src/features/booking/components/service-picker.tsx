@@ -46,7 +46,7 @@ export function ServicePicker({ services }: ServicePickerProps) {
               className={cn(
                 "cursor-pointer transition-all hover:shadow-md",
                 selectedService?.id === service.id &&
-                  "ring-2 ring-primary shadow-md"
+                  "gradient-border shadow-md"
               )}
               onClick={() => setService(service)}
             >
